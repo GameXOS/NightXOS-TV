@@ -36,15 +36,15 @@ jobs:
           ./gradlew assembleRelease --no-daemon
       - name: Sign release
         env:
-          KEYSTORE: ${{ secrets.NIGHTX_APK_KEYSTORE_BASE64 }}
-          KS_PASS: ${{ secrets.NIGHTX_APK_KEYSTORE_PASSWORD }}
-          KEY_PASS: ${{ secrets.NIGHTX_APK_KEY_PASSWORD }}
+          KEYSTORE: ${{ secrets.APK_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.APK_STOREPASS }}
+          KEY_PASS: ${{ secrets.APK_KEYPASS }}
+          KEY_ALIAS: ${{ secrets.APK_KEYALIAS }}
         run: |
           mkdir -p output
-          if [ -z "$KEYSTORE" ] || [ -z "$KS_PASS" ] || [ -z "$KEY_PASS" ]; then
-            echo "::warning::Signing secrets missing; unsigned build only"
-            cp android/app/build/outputs/apk/release/app-release-unsigned.apk output/NightTV-unsigned.apk
-            exit 0
+          if [ -z "$KEYSTORE" ] || [ -z "$KS_PASS" ] || [ -z "$KEY_PASS" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "::error::Configure APK_KEYSTORE_B64, APK_STOREPASS, APK_KEYPASS and APK_KEYALIAS in this repository"
+            exit 1
           fi
           umask 077
           tmp=$(mktemp -d)
@@ -52,8 +52,8 @@ jobs:
           printf '%s' "$KEYSTORE" | base64 -d > "$tmp/release.jks"
           sdkmanager 'build-tools;35.0.0'
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          "$tools/zipalign" -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$tmp/aligned.apk"
-          "$tools/apksigner" sign --ks "$tmp/release.jks" --ks-key-alias nightxos --ks-pass env:KS_PASS --key-pass env:KEY_PASS --out output/NightTV.apk "$tmp/aligned.apk"
+          "$tools/zipalign" -P 16 -f 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$tmp/aligned.apk"
+          "$tools/apksigner" sign --ks "$tmp/release.jks" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KS_PASS --key-pass env:KEY_PASS --out output/NightTV.apk "$tmp/aligned.apk"
           "$tools/apksigner" verify --print-certs output/NightTV.apk
       - uses: actions/upload-artifact@v4
         with:
