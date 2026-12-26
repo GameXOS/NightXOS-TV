@@ -1,0 +1,60 @@
+name: NightTV Android
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Build bundled Android application
+        run: |
+          npm install
+          npm run lint
+          npm run build
+          npm install --save-exact @capacitor/core@7.4.3 @capacitor/android@7.4.3
+          npm install --save-dev --save-exact @capacitor/cli@7.4.3
+          npx cap init NightTV org.gamexos.nighttv --web-dir dist
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+      - name: Sign release
+        env:
+          KEYSTORE: ${{ secrets.NIGHTX_APK_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.NIGHTX_APK_KEYSTORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.NIGHTX_APK_KEY_PASSWORD }}
+        run: |
+          mkdir -p output
+          if [ -z "$KEYSTORE" ] || [ -z "$KS_PASS" ] || [ -z "$KEY_PASS" ]; then
+            echo "::warning::Signing secrets missing; unsigned build only"
+            cp android/app/build/outputs/apk/release/app-release-unsigned.apk output/NightTV-unsigned.apk
+            exit 0
+          fi
+          umask 077
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          printf '%s' "$KEYSTORE" | base64 -d > "$tmp/release.jks"
+          sdkmanager 'build-tools;35.0.0'
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/zipalign" -f -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk "$tmp/aligned.apk"
+          "$tools/apksigner" sign --ks "$tmp/release.jks" --ks-key-alias nightxos --ks-pass env:KS_PASS --key-pass env:KEY_PASS --out output/NightTV.apk "$tmp/aligned.apk"
+          "$tools/apksigner" verify --print-certs output/NightTV.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NightTV-Android
+          path: output/*.apk
+          if-no-files-found: error
