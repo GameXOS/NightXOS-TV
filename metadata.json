@@ -1,0 +1,5 @@
+{
+  "name": "Türksat 4A Live TV Hub",
+  "description": "A web TV interface for organizing Türksat 4A channels, importing legal IPTV playlists, and playing live HLS streams.",
+  "requestFramePermissions": []
+}

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">TheOneOS logo</title>
+  <desc id="desc">Minimal geometric TheOneOS emblem featuring an illuminated circular frame, a sleek stylized numeral 1 monolith, and the TheOneOS wordmark.</desc>
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#07182d" />
+      <stop offset="55%" stop-color="#0a274a" />
+      <stop offset="100%" stop-color="#030b16" />
+    </linearGradient>
+    <linearGradient id="ringGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#7db8ff" />
+      <stop offset="50%" stop-color="#0a5ba8" />
+      <stop offset="100%" stop-color="#ef1d2f" />
+    </linearGradient>
+    <linearGradient id="oneGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#cfe6ff" />
+    </linearGradient>
+    <filter id="softGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="108" fill="url(#bgGrad)" />
+  <rect x="6" y="6" width="500" height="500" rx="102" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="4" />
+
+  <!-- Outer segmented OS ring -->
+  <circle cx="256" cy="214" r="126" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="20" />
+  <path
+    d="M 256 88 A 126 126 0 1 1 146 276"
+    fill="none"
+    stroke="url(#ringGrad)"
+    stroke-width="20"
+    stroke-linecap="round"
+    filter="url(#softGlow)"
+  />
+  <circle cx="146" cy="276" r="10" fill="#ef1d2f" />
+
+  <!-- Inner core disc -->
+  <circle cx="256" cy="214" r="88" fill="rgba(4, 15, 31, 0.85)" stroke="rgba(125,184,255,0.28)" stroke-width="2" />
+
+  <!-- Stylized numeral "1" monolith -->
+  <path
+    d="M 222 178 L 254 146 L 278 146 L 278 278 L 244 278 L 244 190 L 222 208 Z"
+    fill="url(#oneGrad)"
+  />
+  <rect x="218" y="266" width="84" height="16" rx="8" fill="#7db8ff" />
+
+  <!-- Wordmark -->
+  <text
+    x="256"
+    y="424"
+    text-anchor="middle"
+    font-family="Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif"
+    font-size="52"
+    font-weight="800"
+    letter-spacing="1.5"
+    fill="#f7fbff"
+  >
+    The<tspan fill="#7db8ff">One</tspan><tspan fill="#ef1d2f">OS</tspan>
+  </text>
+</svg>
